@@ -57,16 +57,6 @@ mvn test jacoco:report
 
 Coverage report output: `target/site/jacoco/index.html` (open in a browser, or print to PDF for the deliverable).
 
-## Graded components
-
-| Component | Weight | Folder / artifact |
-|---|---|---|
-| Black & white box tests | 15% | `deliverables/section-a-black-box/`, `deliverables/section-b-white-box/`, `src/test/java/banking/` |
-| Mutation testing | 10% | `deliverables/section-a-black-box/` (mutant and results tables) |
-| UI testing | 15% | `pages/`, `deliverables/section-c-ui-testing/` |
-| State-based testing | 20% | `deliverables/section-d-state-based/` |
-| TDD implementation | 25% | `deliverables/section-e-tdd/` |
-| Documentation & creativity | 15% | `deliverables/report/`, `deliverables/presentation/` |
 
 ## Shared conventions
 
@@ -76,15 +66,4 @@ Coverage report output: `target/site/jacoco/index.html` (open in a browser, or p
 - **Test case table columns:** ID, Precondition, Input, Expected, Actual, Pass/Fail
 - **Bug log columns:** number, description, spec rule, reproduction steps, found by
 
-## Documentation checklist
 
-- [ ] Section A black-box tables (EP + BVA) and test cases
-- [ ] Mutation mutants, kill results, and mutation score
-- [ ] Section B CFGs, coverage-annotated tests, JaCoCo report
-- [ ] Integration tests and controller/mock tests
-- [ ] `login.html`, `dashboard.html`, `admin.html`
-- [ ] Section C UI test cases, execution log, bug list with screenshots
-- [ ] Section D 20-cell state transition matrix and tests
-- [ ] Section E credit score TDD test plan, stub, implementation, narrative
-- [ ] Final report assembled
-- [ ] Slides / infographic ready
