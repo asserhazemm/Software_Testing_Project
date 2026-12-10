@@ -1,0 +1,30 @@
+# Build output
+target/
+build/
+out/
+bin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and reports
+*.log
+*.exec
+hs_err_pid*
+replay_pid*
+
+# Selenium drivers (download locally, do not commit)
+drivers/
+chromedriver*
+geckodriver*
+msedgedriver*
