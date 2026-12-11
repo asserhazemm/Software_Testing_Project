@@ -14,7 +14,7 @@
 | Q6 | Section 4 says score ≥ 600 is allowed "up to the standard limit"; section 7 says approved above $500. Which applies? | M5 | Section 7 (no upper cap in the credit check; the $1,000 transfer limit is a separate rule) |
 | Q7 | Is the Client ID prefix `ACC-` case-sensitive? | M3/M4 | Yes |
 | Q8 | If a field has several errors at once, which message shows first? | M3/M4 | Order listed in the spec table |
-| Q9 | **The state diagram picture contradicts the transition list and state matrix.** The picture shows Unverified --Violation--> Suspended and an Appeal arrow from Closed to Suspended. The text says Appeal goes Suspended → Verified, and the matrix says Closed is terminal and Violation only applies to Verified. Which is correct? | M5 | **Team decision: follow the state diagram picture** (see A6). Where the code disagrees with the diagram, the failing tests are reported as spec-vs-code findings |
+| Q9 | **The state diagram picture contradicts the transition list and state matrix.** The picture shows Unverified --Violation--> Suspended and an Appeal arrow from Closed to Suspended. The text says Appeal goes Suspended → Verified, and the matrix says Closed is terminal and Violation only applies to Verified. Which is correct? | M5 | **Team decision: use the state diagram picture plus the transitions list written above it** (see A6). Where the code disagrees with this model, the failing tests are reported as spec-vs-code findings |
 
 ## Assumptions
 
@@ -25,4 +25,4 @@
 | A3 | TDD | Zero, negative and NaN amounts are denied by the credit check | M5 |
 | A4 | TDD | Status names are case-sensitive | M5 |
 | A5 | TDD | 300, 850, $500.00 and 600 are on the "allowed" side of each boundary | M5 |
-| A6 | State-based | The state diagram picture is the reference model for state tests, not the state matrix or the transition list. This means Unverified --Violation--> Suspended and Closed --Appeal--> Suspended are treated as valid transitions. The code rejects both (`Violation` only acts on Verified; Closed never changes), so these tests are expected to fail and are reported as findings | M3 |
+| A6 | State-based | The reference model for state tests is the state diagram picture **combined with** the transitions list written above it (the state matrix is not used). Valid transitions: Unverified → Verified (Verify); Verified → Suspended (Violation); Unverified → Suspended (Violation, from the diagram); Suspended → Verified (Appeal); Closed → Suspended (Appeal, from the diagram); any state → Closed (AdminAction). The code agrees with all of these except the two taken only from the diagram: it rejects Unverified → Suspended (`Violation` only acts on Verified) and Closed → Suspended (Closed never changes). Those two tests are expected to fail and are reported as findings | M3 |
