@@ -1,0 +1,23 @@
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running banking.CreditScoreCheckerTest
+[INFO] Running banking.CreditScoreCheckerTest$Assumptions
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in banking.CreditScoreCheckerTest$Assumptions
+[INFO] Running banking.CreditScoreCheckerTest$HighValueThreshold
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in banking.CreditScoreCheckerTest$HighValueThreshold
+[INFO] Running banking.CreditScoreCheckerTest$ScoreRange
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in banking.CreditScoreCheckerTest$ScoreRange
+[INFO] Running banking.CreditScoreCheckerTest$BlockedStatus
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in banking.CreditScoreCheckerTest$BlockedStatus
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in banking.CreditScoreCheckerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (report) @ software-testing-project ---
+[INFO] Loading execution data file C:\Users\omarb\OneDrive\Desktop\Soft Project\repo\target\jacoco.exec
+[INFO] Analyzed bundle 'Software Testing Term Project - Banking System' with 5 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
