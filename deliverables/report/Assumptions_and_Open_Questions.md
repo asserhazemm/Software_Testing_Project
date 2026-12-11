@@ -1,0 +1,27 @@
+# Shared Assumptions and Open Questions
+
+**Kept by:** M5. Everyone: add a row when you assume something the spec does not say.
+
+## Open questions for the doctor / TA
+
+| # | Question | Raised by | Our working assumption |
+|---|---|---|---|
+| Q1 | Sections 1, 5 and 6 of the guidelines PDF are missing from our copy. Can we get them? | M5 | — |
+| Q2 | Which `Account` version do we mutate: the PDF snippet or the code package? | M1 | — |
+| Q3 | Credit check: does a Closed account with score 900 return `false` or throw? | M5 | Status is checked first → `false` |
+| Q4 | How is the denial message returned when the method returns `boolean`? | M5 | `getLastMessage()` on `CreditScoreChecker` |
+| Q5 | Do credit checks apply to Unverified accounts? | M5 | Only Verified is approved |
+| Q6 | Section 4 says score ≥ 600 is allowed "up to the standard limit"; section 7 says approved above $500. Which applies? | M5 | Section 7 (no upper cap in the credit check; the $1,000 transfer limit is a separate rule) |
+| Q7 | Is the Client ID prefix `ACC-` case-sensitive? | M3/M4 | Yes |
+| Q8 | If a field has several errors at once, which message shows first? | M3/M4 | Order listed in the spec table |
+| Q9 | **The state diagram picture contradicts the transition list and state matrix.** The picture shows Unverified --Violation--> Suspended and an Appeal arrow from Closed to Suspended. The text says Appeal goes Suspended → Verified, and the matrix says Closed is terminal and Violation only applies to Verified. Which is correct? | M5 | Follow the matrix and the code; report the picture as a spec inconsistency |
+
+## Assumptions
+
+| ID | Area | Assumption | Owner |
+|---|---|---|---|
+| A1 | TDD | Status is checked before the score range | M5 |
+| A2 | TDD | Only `Verified` can be approved; Unverified and null are denied | M5 |
+| A3 | TDD | Zero, negative and NaN amounts are denied by the credit check | M5 |
+| A4 | TDD | Status names are case-sensitive | M5 |
+| A5 | TDD | 300, 850, $500.00 and 600 are on the "allowed" side of each boundary | M5 |
