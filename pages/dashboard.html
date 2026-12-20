@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking System — Client Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">B</span>
+      <span>SecureBank — Client Dashboard</span>
+    </div>
+    <div class="topbar-meta">
+      <span id="topbarAccount">Signed in</span>
+      <a href="admin.html" class="btn btn-sm btn-outline">Admin Console</a>
+      <button type="button" id="logoutBtn" class="btn btn-sm btn-outline">Logout</button>
+    </div>
+  </header>
+
+  <main class="container stack-md">
+    <!-- Notification box -->
+    <div id="notificationBox" class="alert" role="status" aria-live="polite"></div>
+
+    <!-- Account summary card -->
+    <section class="card" aria-labelledby="summaryTitle">
+      <div class="account-summary-header">
+        <div>
+          <h1 id="summaryTitle" class="section-title" style="margin-bottom: 0.2rem;">Account Summary</h1>
+          <p class="subtitle">Real-time view synced with Administrator controls.</p>
+        </div>
+        <span id="accountStatus" class="status-badge status-verified">Verified</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="metric-box">
+          <div class="metric-label">Account Holder</div>
+          <div id="ownerName" class="metric-value" style="font-size: 1.15rem;">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Account Number</div>
+          <div id="accountNumber" class="metric-value" style="font-size: 1.15rem;">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Current Balance</div>
+          <div id="accountBalance" class="metric-value">$0.00</div>
+        </div>
+      </div>
+
+      <p id="statusHint" class="subtitle" style="margin-top: 0.9rem;"></p>
+    </section>
+
+    <section class="grid-2">
+      <!-- Transactions panel -->
+      <div class="card" aria-labelledby="txTitle">
+        <h2 id="txTitle" class="section-title">Perform Transaction</h2>
+
+        <div class="form-group">
+          <label for="amountInput">Amount ($)</label>
+          <input
+            type="text"
+            inputmode="decimal"
+            id="amountInput"
+            name="amount"
+            placeholder="e.g. 150.00"
+          />
+          <span class="hint">Daily transfer limit: <strong>$1,000.00</strong> (per transaction and per day).</span>
+          <div id="amountError" class="field-error" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="targetAccountInput">Target Account (for Transfer)</label>
+          <input
+            type="text"
+            id="targetAccountInput"
+            name="targetAccount"
+            placeholder="e.g. ACC-1002"
+          />
+          <span class="hint">Required only when clicking Transfer.</span>
+          <div id="targetError" class="field-error" aria-live="polite"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="depositBtn" class="btn btn-success">Deposit</button>
+          <button type="button" id="withdrawBtn" class="btn btn-warning">Withdraw</button>
+          <button type="button" id="transferBtn" class="btn btn-primary">Transfer</button>
+        </div>
+
+        <div class="demo-box">
+          <strong>Daily Transfer Usage:</strong>
+          <span id="dailyTransferUsage">$0.00 / $1,000.00</span>
+        </div>
+      </div>
+
+      <!-- Recent transactions -->
+      <div class="card" aria-labelledby="historyTitle">
+        <h2 id="historyTitle" class="section-title">Recent Activity</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="txHistoryBody">
+              <tr>
+                <td colspan="4" class="empty-state">No transactions yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app-state.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const ownerNameEl = document.getElementById("ownerName");
+      const accountNumberEl = document.getElementById("accountNumber");
+      const accountBalanceEl = document.getElementById("accountBalance");
+      const accountStatusEl = document.getElementById("accountStatus");
+      const topbarAccountEl = document.getElementById("topbarAccount");
+      const statusHintEl = document.getElementById("statusHint");
+      const dailyTransferUsageEl = document.getElementById("dailyTransferUsage");
+
+      const amountInput = document.getElementById("amountInput");
+      const targetAccountInput = document.getElementById("targetAccountInput");
+      const amountError = document.getElementById("amountError");
+      const targetError = document.getElementById("targetError");
+      const notificationBox = document.getElementById("notificationBox");
+
+      const depositBtn = document.getElementById("depositBtn");
+      const withdrawBtn = document.getElementById("withdrawBtn");
+      const transferBtn = document.getElementById("transferBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const txHistoryBody = document.getElementById("txHistoryBody");
+
+      // Support optional ?account=ACC-XXXX query parameter for easy testing by M4
+      function getActiveAccountNumber() {
+        const params = new URLSearchParams(window.location.search);
+        const queryAcc = params.get("account");
+        if (queryAcc) {
+          return queryAcc.trim();
+        }
+        const session = window.BankApp.getSession();
+        if (session && session.role === "Client" && session.clientId) {
+          return session.clientId;
+        }
+        return "ACC-1001";
+      }
+
+      const activeAccountNo = getActiveAccountNumber();
+
+      function showNotification(message, type) {
+        notificationBox.className = "alert show alert-" + (type || "info");
+        notificationBox.textContent = message;
+      }
+
+      function clearInlineErrors() {
+        amountError.textContent = "";
+        targetError.textContent = "";
+        amountInput.classList.remove("invalid");
+        targetAccountInput.classList.remove("invalid");
+      }
+
+      function getStatusDescription(status) {
+        switch (status) {
+          case "Verified":
+            return "Full access enabled: deposits, withdrawals, and transfers are available.";
+          case "Suspended":
+            return "Account suspended: deposits are allowed, while withdrawals and transfers are locked.";
+          case "Closed":
+            return "Account closed: terminal state. All transactions are permanently blocked.";
+          case "Unverified":
+            return "Account unverified: pending administrator verification. Transactions are locked.";
+          default:
+            return "";
+        }
+      }
+
+      function render() {
+        const state = window.BankApp.loadState();
+        const account = window.BankApp.findAccount(state, activeAccountNo);
+
+        if (!account) {
+          showNotification(`Account ${activeAccountNo} not found. Please sign in again.`, "error");
+          depositBtn.disabled = true;
+          withdrawBtn.disabled = true;
+          transferBtn.disabled = true;
+          return;
+        }
+
+        window.BankApp.refreshDailyTransferCounter(account);
+
+        ownerNameEl.textContent = account.owner;
+        accountNumberEl.textContent = account.accountNumber;
+        accountBalanceEl.textContent = window.BankApp.formatCurrency(account.balance);
+        topbarAccountEl.textContent = `${account.owner} (${account.accountNumber})`;
+
+        accountStatusEl.textContent = account.status;
+        accountStatusEl.className = "status-badge " + window.BankApp.getStatusBadgeClass(account.status);
+        statusHintEl.textContent = getStatusDescription(account.status);
+
+        const perms = window.BankApp.getFeaturePermissions(account.status);
+        depositBtn.disabled = !perms.deposit;
+        withdrawBtn.disabled = !perms.withdraw;
+        transferBtn.disabled = !perms.transfer;
+
+        dailyTransferUsageEl.textContent =
+          `${window.BankApp.formatCurrency(account.dailyTransferred)} / ${window.BankApp.formatCurrency(window.BankApp.DAILY_TRANSFER_LIMIT)}`;
+
+        // Render recent transactions for this account
+        const accountTx = state.transactions
+          .filter((tx) => tx.accountNumber === account.accountNumber)
+          .slice(0, 8);
+
+        if (accountTx.length === 0) {
+          txHistoryBody.innerHTML = '<tr><td colspan="4" class="empty-state">No transactions yet.</td></tr>';
+        } else {
+          txHistoryBody.innerHTML = accountTx
+            .map(
+              (tx) => `
+              <tr>
+                <td>${tx.timestamp}</td>
+                <td><strong>${tx.type}</strong></td>
+                <td>${window.BankApp.formatCurrency(tx.amount)}</td>
+                <td>${tx.detail}</td>
+              </tr>`
+            )
+            .join("");
+        }
+      }
+
+      function validateAmountInline() {
+        clearInlineErrors();
+        const check = window.BankApp.validateAmountInput(amountInput.value);
+        if (!check.valid) {
+          amountInput.classList.add("invalid");
+          amountError.textContent = check.message;
+          showNotification(check.message, "error");
+          return false;
+        }
+        return true;
+      }
+
+      depositBtn.addEventListener("click", function () {
+        if (!validateAmountInline()) return;
+        const result = window.BankApp.processDeposit(activeAccountNo, amountInput.value);
+        showNotification(result.message, result.ok ? "success" : "error");
+        if (result.ok) amountInput.value = "";
+        render();
+      });
+
+      withdrawBtn.addEventListener("click", function () {
+        if (!validateAmountInline()) return;
+        const result = window.BankApp.processWithdrawal(activeAccountNo, amountInput.value);
+        showNotification(result.message, result.ok ? "success" : "error");
+        if (result.ok) amountInput.value = "";
+        render();
+      });
+
+      transferBtn.addEventListener("click", function () {
+        if (!validateAmountInline()) return;
+        const targetAcc = targetAccountInput.value.trim();
+        if (!targetAcc) {
+          const msg = "Please enter a target account number.";
+          targetAccountInput.classList.add("invalid");
+          targetError.textContent = msg;
+          showNotification(msg, "error");
+          return;
+        }
+        const result = window.BankApp.processTransfer(activeAccountNo, targetAcc, amountInput.value);
+        showNotification(result.message, result.ok ? "success" : "error");
+        if (result.ok) {
+          amountInput.value = "";
+          targetAccountInput.value = "";
+        }
+        render();
+      });
+
+      logoutBtn.addEventListener("click", function () {
+        window.BankApp.clearSession();
+        window.location.href = "login.html";
+      });
+
+      // Live cross-tab sync: if Admin suspends/verifies/closes this account, lock immediately
+      window.addEventListener("storage", function (event) {
+        if (event.key === window.BankApp.STORAGE_KEY) {
+          render();
+          const state = window.BankApp.loadState();
+          const updated = window.BankApp.findAccount(state, activeAccountNo);
+          if (updated) {
+            showNotification(
+              `Account status updated by Administrator: ${updated.status}.`,
+              updated.status === "Verified" ? "info" : "warning"
+            );
+          }
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

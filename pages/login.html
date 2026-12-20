@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking System — Login</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="auth-wrapper">
+    <section class="card auth-card" aria-labelledby="loginTitle">
+      <div class="auth-header">
+        <div class="brand">
+          <span class="brand-badge">B</span>
+          <span>SecureBank Portal</span>
+        </div>
+        <h1 id="loginTitle">Sign In</h1>
+        <p class="subtitle">Access your client dashboard or administrator console.</p>
+      </div>
+
+      <div id="errorLabel" class="alert alert-error" role="alert" aria-live="polite"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="clientId">Client ID</label>
+          <input
+            type="text"
+            id="clientId"
+            name="clientId"
+            placeholder="ACC-1001"
+            autocomplete="username"
+          />
+          <span class="hint">Format: <code>ACC-XXXX</code> (8 characters, uppercase prefix).</span>
+          <div id="clientIdError" class="field-error" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password / PIN</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="4–8 alphanumeric chars"
+            autocomplete="current-password"
+          />
+          <span class="hint">4 to 8 letters and/or digits only.</span>
+          <div id="passwordError" class="field-error" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="">-- Select a user role --</option>
+            <option value="Client">Client</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+          <div id="roleError" class="field-error" aria-live="polite"></div>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-block">Login</button>
+      </form>
+
+      <div class="demo-box">
+        <strong>Demo Accounts (any valid 4–8 alphanumeric password):</strong>
+        <ul style="margin: 0.45rem 0 0; padding-left: 1.15rem;">
+          <li><code>ACC-1001</code> — Hamzah Elleithy (Verified, $2,500.00)</li>
+          <li><code>ACC-1002</code> — Sara Mansour (Suspended, $850.00)</li>
+          <li><code>ACC-1003</code> — Omar Hassan (Closed, $0.00)</li>
+          <li><code>ACC-1004</code> — Lina Farouk (Unverified, $0.00)</li>
+          <li><code>ACC-9001</code> — Select role <strong>Administrator</strong></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app-state.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const form = document.getElementById("loginForm");
+      const clientIdInput = document.getElementById("clientId");
+      const passwordInput = document.getElementById("password");
+      const roleSelect = document.getElementById("role");
+
+      const errorLabel = document.getElementById("errorLabel");
+      const clientIdError = document.getElementById("clientIdError");
+      const passwordError = document.getElementById("passwordError");
+      const roleError = document.getElementById("roleError");
+
+      const CLIENT_ID_PATTERN = /^ACC-\d{4}$/;
+      const ALPHANUMERIC_PATTERN = /^[a-zA-Z0-9]+$/;
+
+      function clearErrors() {
+        errorLabel.textContent = "";
+        errorLabel.classList.remove("show");
+        [clientIdError, passwordError, roleError].forEach((el) => (el.textContent = ""));
+        [clientIdInput, passwordInput, roleSelect].forEach((el) => el.classList.remove("invalid"));
+      }
+
+      function showFieldError(inputEl, errorEl, message) {
+        inputEl.classList.add("invalid");
+        errorEl.textContent = message;
+      }
+
+      function validateForm() {
+        clearErrors();
+
+        const rawClientId = clientIdInput.value.trim();
+        const password = passwordInput.value;
+        const role = roleSelect.value;
+
+        const errors = [];
+
+        // 1. Client ID validation
+        if (rawClientId === "") {
+          const msg = "Client ID cannot be blank.";
+          showFieldError(clientIdInput, clientIdError, msg);
+          errors.push(msg);
+        } else if (!CLIENT_ID_PATTERN.test(rawClientId)) {
+          const msg = "Invalid format. Expected format: ACC-XXXX.";
+          showFieldError(clientIdInput, clientIdError, msg);
+          errors.push(msg);
+        }
+
+        // 2. Password validation
+        if (password.length < 4) {
+          const msg = "Password must be at least 4 characters long.";
+          showFieldError(passwordInput, passwordError, msg);
+          errors.push(msg);
+        } else if (password.length > 8) {
+          const msg = "Password cannot exceed 8 characters.";
+          showFieldError(passwordInput, passwordError, msg);
+          errors.push(msg);
+        } else if (!ALPHANUMERIC_PATTERN.test(password)) {
+          const msg = "Password must contain alphanumeric characters only.";
+          showFieldError(passwordInput, passwordError, msg);
+          errors.push(msg);
+        }
+
+        // 3. Role validation
+        if (role !== "Client" && role !== "Administrator") {
+          const msg = "Please select a user role.";
+          showFieldError(roleSelect, roleError, msg);
+          errors.push(msg);
+        }
+
+        if (errors.length > 0) {
+          // Display first error prominently in the top error label per form feedback spec
+          errorLabel.textContent = errors[0];
+          errorLabel.classList.add("show");
+          return null;
+        }
+
+        return { clientId: rawClientId, role };
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const validated = validateForm();
+        if (!validated) return;
+
+        const { clientId, role } = validated;
+
+        if (role === "Administrator") {
+          window.BankApp.setSession(clientId, "Administrator");
+          window.location.href = "admin.html";
+          return;
+        }
+
+        const state = window.BankApp.loadState();
+        const account = window.BankApp.findAccount(state, clientId);
+        if (!account) {
+          const msg = "Account not found. Try ACC-1001, ACC-1002, ACC-1003, or ACC-1004.";
+          errorLabel.textContent = msg;
+          errorLabel.classList.add("show");
+          showFieldError(clientIdInput, clientIdError, msg);
+          return;
+        }
+
+        window.BankApp.setSession(clientId, "Client");
+        window.location.href = "dashboard.html";
+      });
+    })();
+  </script>
+</body>
+</html>

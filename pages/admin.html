@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking System — Administrator Console</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">B</span>
+      <span>SecureBank — Administrator Console</span>
+    </div>
+    <div class="topbar-meta">
+      <span id="topbarAdmin">Administrator</span>
+      <a href="dashboard.html?account=ACC-1001" class="btn btn-sm btn-outline">Open Client View</a>
+      <button type="button" id="resetDemoBtn" class="btn btn-sm btn-outline">Reset Demo Data</button>
+      <button type="button" id="logoutBtn" class="btn btn-sm btn-outline">Logout</button>
+    </div>
+  </header>
+
+  <main class="container stack-md">
+    <div id="adminNotification" class="alert" role="status" aria-live="polite"></div>
+
+    <!-- Client account management table -->
+    <section class="card" aria-labelledby="accountsTitle">
+      <div class="account-summary-header" style="margin-bottom: 0.75rem;">
+        <div>
+          <h1 id="accountsTitle" class="section-title" style="margin-bottom: 0.2rem;">Client Accounts</h1>
+          <p class="subtitle">
+            Only valid transitions from the authoritative 20-cell state matrix are enabled.
+            Illegal transitions are blocked in both the UI and state layer.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Account Number</th>
+              <th>Owner</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Lifecycle Actions</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Activity / Audit log -->
+    <section class="card" aria-labelledby="auditTitle">
+      <h2 id="auditTitle" class="section-title">Activity &amp; Audit Log</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Account</th>
+              <th>Event</th>
+              <th>Transition</th>
+              <th>Actor</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app-state.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const accountsTableBody = document.getElementById("accountsTableBody");
+      const auditLogBody = document.getElementById("auditLogBody");
+      const adminNotification = document.getElementById("adminNotification");
+      const topbarAdmin = document.getElementById("topbarAdmin");
+      const resetDemoBtn = document.getElementById("resetDemoBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      const session = window.BankApp.getSession();
+      const actorName = session && session.clientId ? `Admin (${session.clientId})` : "Administrator";
+      topbarAdmin.textContent = actorName;
+
+      function showNotification(message, type) {
+        adminNotification.className = "alert show alert-" + (type || "info");
+        adminNotification.textContent = message;
+      }
+
+      function renderActionButton(account, label, eventName, cssClass) {
+        const allowed = Boolean(window.BankApp.getAllowedNextState(account.status, eventName));
+        const disabledAttr = allowed ? "" : "disabled";
+        const title = allowed
+          ? `Trigger ${eventName}`
+          : `Illegal transition from ${account.status}`;
+        return `<button
+          type="button"
+          class="btn btn-sm ${cssClass}"
+          data-account="${account.accountNumber}"
+          data-event="${eventName}"
+          title="${title}"
+          ${disabledAttr}
+        >${label}</button>`;
+      }
+
+      function render() {
+        const state = window.BankApp.loadState();
+
+        accountsTableBody.innerHTML = state.accounts
+          .map((account) => {
+            const badgeClass = window.BankApp.getStatusBadgeClass(account.status);
+            // Close button maps to AdminReject for Unverified and AdminClose for Verified/Suspended
+            const closeEvent = account.status === "Unverified" ? "AdminReject" : "AdminClose";
+            const closeLabel = account.status === "Unverified" ? "Reject / Close" : "Close";
+
+            return `
+              <tr data-row-account="${account.accountNumber}">
+                <td>
+                  <a href="dashboard.html?account=${encodeURIComponent(account.accountNumber)}" title="Inspect client dashboard">
+                    <strong>${account.accountNumber}</strong>
+                  </a>
+                </td>
+                <td>${account.owner}</td>
+                <td>${window.BankApp.formatCurrency(account.balance)}</td>
+                <td><span class="status-badge ${badgeClass}">${account.status}</span></td>
+                <td>
+                  <div class="btn-row">
+                    ${renderActionButton(account, "Verify", "AdminVerify", "btn-success")}
+                    ${renderActionButton(account, "Suspend", "Violation", "btn-warning")}
+                    ${renderActionButton(account, closeLabel, closeEvent, "btn-danger")}
+                    ${renderActionButton(account, "Appeal / Reinstate", "Appeal", "btn-primary")}
+                  </div>
+                </td>
+              </tr>`;
+          })
+          .join("");
+
+        if (!state.auditLog || state.auditLog.length === 0) {
+          auditLogBody.innerHTML = '<tr><td colspan="6" class="empty-state">No audit events recorded.</td></tr>';
+        } else {
+          auditLogBody.innerHTML = state.auditLog
+            .map(
+              (entry) => `
+              <tr>
+                <td>${entry.timestamp}</td>
+                <td><strong>${entry.accountNumber}</strong></td>
+                <td>${entry.event}</td>
+                <td>${entry.transition}</td>
+                <td>${entry.actor}</td>
+                <td><span class="status-badge ${entry.outcome === "OK" ? "status-verified" : "status-closed"}">${entry.outcome}</span></td>
+              </tr>`
+            )
+            .join("");
+        }
+      }
+
+      accountsTableBody.addEventListener("click", function (event) {
+        const btn = event.target.closest("button[data-account][data-event]");
+        if (!btn) return;
+
+        const accountNumber = btn.getAttribute("data-account");
+        const eventName = btn.getAttribute("data-event");
+        const result = window.BankApp.transitionAccountStatus(accountNumber, eventName, actorName);
+        showNotification(result.message, result.ok ? "success" : "error");
+        render();
+      });
+
+      resetDemoBtn.addEventListener("click", function () {
+        window.BankApp.resetDemoState();
+        showNotification("Demo accounts and audit log have been reset to their initial states.", "info");
+        render();
+      });
+
+      logoutBtn.addEventListener("click", function () {
+        window.BankApp.clearSession();
+        window.location.href = "login.html";
+      });
+
+      window.addEventListener("storage", function (event) {
+        if (event.key === window.BankApp.STORAGE_KEY) {
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
