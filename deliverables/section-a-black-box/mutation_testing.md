@@ -21,8 +21,6 @@
 
 ## Task 2: Mutants
 
-Each mutant is a copy of the file in `mutants/MUT-xx/` with one changed line.
-
 | ID | Method | Original statement | Mutated statement | Defect | Detecting input |
 |---|---|---|---|---|---|
 | MUT-01 | deposit() | `if (status.equals("Closed") \|\| amount <= 0) {` | `if (status.equals("Closed") \|\| amount < 0) {` | Zero deposit accepted | deposit(0) |
@@ -34,8 +32,6 @@ Each mutant is a copy of the file in `mutants/MUT-xx/` with one changed line.
 | MUT-07 | withdraw() | `if (status.equals("Closed") \|\| status.equals("Suspended") \|\| amount <= 0) {` | `if (status.equals("Closed") \|\| status.equals("Suspended") \|\| amount < 0) {` | Zero withdrawal accepted | withdraw(0) |
 
 ## Task 3: Kill the mutants
-
-Full output of every run: `mutation_run_log.txt`.
 
 | Mutant | Test input | Original result | Mutant result | Outcome |
 |---|---|---|---|---|
