@@ -77,6 +77,10 @@
         <version>3.5.2</version>
         <configuration>
           <excludedGroups>${ui.excludedGroups}</excludedGroups>
+          <!-- Lets Mockito run on Java 25 and newer -->
+          <systemPropertyVariables>
+            <net.bytebuddy.experimental>true</net.bytebuddy.experimental>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
 
