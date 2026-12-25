@@ -1,0 +1,14 @@
+Code Coverage Report (JaCoCo 0.8.13)
+Package: banking. Full run of 264 tests, 25 December 2026, JDK 27.
+Command: mvn -Pui-tests clean test -Dnet.bytebuddy.experimental=true -Dmaven.test.failure.ignore=true
+Tests run: 264, Failures: 16 (intentional, see Final_Report.pdf section 10), Errors: 0, Skipped: 0
+
+Each cell is covered/total.
+
+ Class                 Instructions      Branches       Lines            Methods        Complexity 
+ CreditScoreChecker    81/81             16/16          20/20            8/8            16/16 
+ Account               163/163           37/37          36/36            9/9            29/29 
+ AccountService        59/59             8/8            15/15            5/5            9/9 
+ TransactionProcessor  36/36             12/12          10/10            2/2            8/8 
+ ClientController      64/64             10/10          20/20            4/4            9/9 
+ Total                 403/403 (100%)    83/83 (100%)   101/101 (100%)   28/28 (100%)   71/71 (100%) 
