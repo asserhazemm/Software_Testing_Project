@@ -4,9 +4,9 @@ Final presentation material for *Designing and Executing Tests for a Banking Sys
 
 | File | What it is |
 |---|---|
-| `Final Team Presentation.pptx` | Final team deck — 22 slides, 10 × 5.625 in, all sections A–E and all findings; speaker notes on every slide |
+| `Final Team Presentation.pptx` | Final team deck — 19 slides, 10 × 5.625 in, all sections A–E and all findings; speaker notes on every slide |
 | `Testing_Infographic.pptx` | Editable source of the one-page poster (12 × 18 in) |
-| `Testing_Infographic.png` | Exported poster — 2400 × 3600 px |
+| `Testing_Infographic.png` | Exported poster — 1152 × 1728 px |
 | `Testing_Infographic.pdf` | Exported poster — 1 page, 12 × 18 in |
 | `Member A presentation.pptx` | Member 1's section A & mutation slides (kept for reference) |
 | `Section C - UI Testing.pptx` | Member 4's Section C slide deck (kept for reference) |
@@ -21,8 +21,8 @@ Final presentation material for *Designing and Executing Tests for a Banking Sys
 | 10–12 | Section C: UI approach and results · UI bugs and UX observations · evidence screenshots |
 | 13–14 | Section D: lifecycle and 20-cell matrix · results and spec-vs-code findings |
 | 15–16 | Section E: TDD Red → Green → Refactor · design choices, assumptions and lessons |
-| 17–21 | All 12 findings · what the system gets right · assumptions and open questions · lessons learned · recommendations, reproducibility and artifacts |
-| 22 | Thank you and points for discussion |
+| 17–18 | All 12 findings at a glance · what the system gets right |
+| 19 | Thank you and points for discussion |
 
 ## Numbers used in the deck and poster
 
