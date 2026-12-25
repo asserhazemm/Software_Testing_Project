@@ -7,7 +7,7 @@
 | # | Question | Raised by | Our working assumption |
 |---|---|---|---|
 | Q1 | Sections 1, 5 and 6 of the guidelines PDF are missing from our copy. Can we get them? | M5 | — |
-| Q2 | Which `Account` version do we mutate: the PDF snippet or the code package? | M1 | — |
+| Q2 | Which `Account` version do we mutate: the PDF snippet or the code package? | M1 | Test and mutate the provided `Account` in `BankingSystemCodePackage.java` (3-argument constructor), not the older 2-argument PDF snippet |
 | Q3 | Credit check: does a Closed account with score 900 return `false` or throw? | M5 | Status is checked first → `false` |
 | Q4 | How is the denial message returned when the method returns `boolean`? | M5 | `getLastMessage()` on `CreditScoreChecker` |
 | Q5 | Do credit checks apply to Unverified accounts? | M5 | Only Verified is approved |

@@ -85,6 +85,7 @@
 
 ## 4. Assumptions
 
+- **Account version:** tests target the `Account` class in `BankingSystemCodePackage.java` (3-argument constructor with `accountNumber`), not the older 2-argument sample snippet in the brief.
 - **Unverified transfer (BB-21):** the guidelines forbid deposits and withdrawals in Unverified but do not mention transfer. We treat it as a derived requirement, because a transfer takes money out of the source account.
 - **Suspended target (BB-39):** a Suspended account may receive deposits, so it may receive a transfer.
 - **Suspended deposit (BB-07):** a Suspended account may deposit. The dashboard rules enable Deposit when Suspended, but the lifecycle section calls Suspended "view-only". To be confirmed with the TA (affects BB-07).

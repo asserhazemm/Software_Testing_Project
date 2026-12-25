@@ -2,6 +2,7 @@
 
 **Target:** class `Account`, methods `deposit()` and `withdraw()`, in `BankingSystemCodePackage.java`.
 **Suite:** `AccountMutationTest.java`. Values are random with seed 1391; boundary values are fixed.
+**Mutants:** created and applied manually by hand, one changed line at a time; no script or automated mutation tool was used.
 
 **IDs:** `MUT-Txx` are the test cases of this suite (team prefix MUT, T for test). `MUT-xx` are the mutants.
 
