@@ -17,7 +17,9 @@ A team project that designs and executes black-box, white-box, mutation, UI, sta
 ├── src/
 │   ├── main/java/banking/           Provided system under test
 │   │   └── BankingSystemCodePackage.java
-│   └── test/java/banking/           JUnit 5 test suites (one package for access)
+│   └── test/
+│       ├── java/banking/            JUnit 5 test suites (one package for access)
+│       └── java/ui/                 Section C Selenium + JUnit 5 UI tests (tag: ui)
 ├── pages/                           login.html, dashboard.html, admin.html
 ├── deliverables/
 │   ├── section-a-black-box/         EP, BVA, black-box test case tables
@@ -27,7 +29,7 @@ A team project that designs and executes black-box, white-box, mutation, UI, sta
 │   ├── section-e-tdd/               Test plan, stub, implementation, TDD narrative
 │   ├── report/                      Final merged report
 │   └── presentation/                Slides or infographic
-├── pom.xml                          Maven build (JUnit 5, Mockito, JaCoCo)
+├── pom.xml                          Maven build (JUnit 5, Mockito, JaCoCo, Selenium for UI tests)
 └── README.md
 ```
 
@@ -56,6 +58,20 @@ mvn test jacoco:report
 ```
 
 Coverage report output: `target/site/jacoco/index.html` (open in a browser, or print to PDF for the deliverable).
+
+### UI tests (Section C)
+
+The UI tests use Selenium 4.33.0 + JUnit 5 against the pages in `pages/` (headless Chrome, no application changes needed). They are tagged `ui`, so the normal `mvn test` skips them. Run them:
+
+```bash
+# all 71 UI tests (63 pass, 8 fail on purpose to demonstrate the logged UI bugs)
+mvn -B -Pui-tests -Dtest="*UiTest" test
+
+# one class
+mvn -B -Pui-tests -Dtest=LoginUiTest test
+```
+
+In IntelliJ: open the project, go to `src/test/java/ui` and right-click a test class (or the `ui` package) → **Run**. Requirements: JDK 17+, Google Chrome; Selenium Manager downloads ChromeDriver automatically on the first run. See `deliverables/section-c-ui-testing/Section_C_UI_Testing_Report.md` for the test tables, execution log and bug list.
 
 
 ## Shared conventions
